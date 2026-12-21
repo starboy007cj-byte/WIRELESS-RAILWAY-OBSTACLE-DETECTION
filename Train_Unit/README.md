@@ -1,24 +1,36 @@
-# Train Unit — Arduino Nano
+# Arduino Nano Controller — Wired Version
 
-## Purpose
-The train unit receives the wireless track status, updates the 16×2 LCD, and controls the DC motor of the model through an L298N driver.
+The current prototype uses **one Arduino Nano**. It does not use an Arduino Uno or nRF24L01 modules.
 
-## Intended Behaviour
-| Received status | Model motor | LCD |
-| --- | --- | --- |
-| CLEAR / ON | Enabled | NO WARNING |
-| OBSTACLE / OFF | Disabled | WARNING |
+The Nano:
+1. Measures distance using an HC-SR04 ultrasonic sensor.
+2. Stops the model motor when an obstacle is within the configured threshold.
+3. Stops the model motor when the emergency push button is pressed.
+4. Shows the current state on a 16×2 I2C LCD.
+5. Drives the DC motor through an L298N motor driver.
 
-## Hardware
-- Arduino Nano
-- nRF24L01 transceiver
-- 16×2 LCD
-- L298N motor driver
-- DC motor for the model
-- Suitable motor and logic power supplies
+See `../Arduino_Code/Railway_Obstacle_Detection.ino` for the complete program.
 
-## Files
-The verified Arduino sketch and final pin map will be added here after testing.
+## Assumed pin map
 
-## Communication-loss behaviour
-The final code must include a defined timeout for missing or stale radio messages. For this educational model, the safe demonstration behaviour should be to stop the model motor and show a communication warning when valid status updates are no longer received.
+| Component | Nano pin |
+|---|---|
+| HC-SR04 TRIG | D2 |
+| HC-SR04 ECHO | D3 |
+| Emergency button | D4 to GND |
+| L298N ENA | D5 |
+| L298N IN1 | D6 |
+| L298N IN2 | D7 |
+| I2C LCD SDA | A4 |
+| I2C LCD SCL | A5 |
+
+These are proposed assignments for the example code, not verified connections from the photograph. Confirm them against your actual wiring.
+
+## Operation
+
+- Clear distance above 20 cm: motor runs; LCD shows **NO WARNING**.
+- Obstacle at or below 20 cm: motor stops; LCD shows **WARNING**.
+- Emergency button pressed: motor stops; LCD shows **EMERGENCY STOP**.
+- No ultrasonic echo: motor stops and the LCD shows a sensor warning.
+
+The push button is a software input for the model only, not a certified emergency-stop system.
