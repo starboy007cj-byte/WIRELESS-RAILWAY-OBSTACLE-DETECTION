@@ -1,65 +1,64 @@
-# Wireless Railway Obstacle Detection and Automatic Train Stop Prototype
+# Wired Railway Obstacle Detection and Automatic Train Stop Model
 
-An educational wireless railway-safety prototype built with **Arduino Uno**, **Arduino Nano**, and **nRF24L01** radio modules. A track-side sensor detects an obstacle and sends a wireless status message to a train model. The train-side controller displays the warning on a 16×2 LCD and controls the model's DC motor through an L298N driver.
+An educational railway-model prototype built around **one Arduino Nano**. An HC-SR04 ultrasonic sensor detects an object in front of the model. The Nano controls the train-model DC motor through an L298N motor driver, displays status on a 16×2 I2C LCD, and accepts a manual stop-button input.
 
-> **Safety notice:** This is a classroom/model demonstration only. It is not railway signalling equipment and must never be connected to, tested on, or used to control a real train or railway system. Real railway protection requires certified equipment, fail-safe engineering, and approval by railway authorities.
+> **Safety notice:** This is a classroom/model demonstration only. It is not railway signalling equipment and must never be connected to, tested on, or used to control a real train or railway system.
 
 ## How It Works
 
-### Track Unit — Arduino Uno
-1. Reads the obstacle-detection sensor.
-2. When the track is clear, sends the **CLEAR / ON** status wirelessly.
-3. When an obstacle is detected, sends the **OBSTACLE / OFF** status wirelessly.
+1. The HC-SR04 measures the distance in front of the model.
+2. If the reading is above the configured 20 cm threshold, the model motor runs and the LCD displays **NO WARNING**.
+3. If an obstacle is detected at or within 20 cm, the motor stops and the LCD displays **WARNING**.
+4. Pressing the emergency-stop button stops the model motor and displays **EMERGENCY STOP**.
+5. If the ultrasonic sensor returns no echo, the code treats the reading as unknown and stops the model motor.
 
-### Train Unit — Arduino Nano
-1. Receives the status through its nRF24L01 module.
-2. For **CLEAR / ON**, enables the model motor through the L298N and displays **NO WARNING**.
-3. For **OBSTACLE / OFF**, disables the model motor and displays **WARNING**.
+## Hardware
 
-The wireless link uses nRF24L01 modules. The final implementation should also define what the train model does if communication is lost or a message becomes stale; do not assume that a missing message means the track is clear.
-
-## Main Hardware
-
-### Track Unit
-- Arduino Uno
-- Obstacle-detection sensor (final model to be documented)
-- nRF24L01 wireless transceiver
-- Regulated 3.3 V supply suitable for the radio module
-- Decoupling capacitor near the nRF24L01 power pins
-- Connecting wires
-
-### Train Unit
-- Arduino Nano
-- nRF24L01 wireless transceiver
-- 16×2 LCD
+- Arduino Nano (single controller)
+- HC-SR04 ultrasonic sensor
 - L298N motor driver
-- DC motor for the train model
-- Suitable battery / power supply
-- Connecting wires
+- DC motor / train motor
+- 16×2 I2C LCD
+- Push button
+- Suitable motor power supply and connecting wires
 
 ## Repository Structure
 
-- `Track_Unit/` — track-side sensor and wireless transmitter documentation/code.
-- `Train_Unit/` — receiver, LCD and model-motor control documentation/code.
-- `Circuit_Diagrams/` — wiring diagrams for both units.
-- `Hardware_Components/` — component list and notes.
-- `Images/` — prototype photographs and demonstration images.
-- `Documentation/` — project explanation, testing and results.
+- `Arduino_Code/` — complete Arduino Nano sketch.
+- `Train_Unit/` — Nano controller explanation and assumed pin map.
+- `Track_Unit/` — updated wired-prototype description.
+- `Circuit_Diagrams/` — circuit diagram notes.
+- `Hardware_Components/` — component list and wiring assumptions.
+- `Images/` — prototype photographs.
+- `Documentation/` — project explanation and test checklist.
 
-## Development Status
+## Initial Pin Map
 
-This repository is the project documentation and code workspace. Arduino source files, verified pin connections, circuit diagrams, photographs and test results will be added after the hardware and code are finalized. No unverified pin mapping is assumed here.
+| Component | Nano pin |
+|---|---|
+| HC-SR04 TRIG | D2 |
+| HC-SR04 ECHO | D3 |
+| Emergency button | D4 to GND |
+| L298N ENA | D5 |
+| L298N IN1 | D6 |
+| L298N IN2 | D7 |
+| I2C LCD SDA | A4 |
+| I2C LCD SCL | A5 |
 
-## Important Hardware Note
+**Important:** This is a proposed pin map for the example sketch. It cannot be confirmed from the photograph alone. Verify the actual wires before uploading or powering the circuit. The sketch assumes an I2C LCD address of 0x27; some modules use 0x3F.
 
-The nRF24L01 is a 3.3 V device. Do not power it from a 5 V supply. Use a stable, suitable 3.3 V supply and place the decoupling capacitor close to the module. Check the exact module variant and board connections before powering the circuit.
+## Uploading the Code
 
-## Project Scope
+Open `Arduino_Code/Railway_Obstacle_Detection.ino` in Arduino IDE, select **Arduino Nano**, select the correct processor/bootloader option for your board, choose its COM port, and upload. Install a compatible `LiquidCrystal_I2C` library first.
 
-The prototype demonstrates:
-- Track-side obstacle status detection.
-- Wireless status communication between two microcontrollers.
-- LCD warning indication.
-- Automatic stopping and restarting of a small train model.
+## Power Notes
 
-It does not demonstrate a certified or reliable real-world railway protection system.
+- Never connect the motor directly to an Arduino I/O pin.
+- Power the motor through the L298N using a suitable motor supply.
+- Connect the Nano GND and L298N GND together.
+- Check the L298N ENA jumper before using PWM.
+- Confirm all voltage levels and connections before powering the circuit.
+
+## Safety and Limitations
+
+This is a model demonstration, not a certified railway safety system. The ultrasonic sensor can miss objects or return invalid readings. The software push button is not a certified emergency-stop circuit. Never use this project on real railway infrastructure.
